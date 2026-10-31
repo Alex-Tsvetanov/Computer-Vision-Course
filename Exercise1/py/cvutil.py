@@ -11,14 +11,14 @@ import os
 import cv2 as cv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(HERE, "data")
+DATA_DIR = os.path.join(HERE, "..", "data")
 OUTPUT_DIR = os.path.join(HERE, "output")
 
 
 def parser(description, default_image):
     p = argparse.ArgumentParser(description=description)
     p.add_argument("image", nargs="?", default=default_image,
-                   help=f"input image (default: data/{default_image})")
+                   help=f"input image (default: ../data/{default_image})")
     p.add_argument("--headless", action="store_true",
                    help="do not open windows, only save results to output/")
     return p

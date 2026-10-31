@@ -8,5 +8,5 @@ for t in task1_display_image task2_smoothing task3_sobel task4_laplace task5_can
 done
 echo "== task7_binary_pipeline"
 $PY task7_binary_pipeline.py --headless
-$PY task7_binary_pipeline.py data/stuff.jpg --filter median --operator laplace --threshold fixed --value 40 --headless
-$PY task7_binary_pipeline.py data/sudoku.png --filter bilateral --operator scharr --threshold adaptive --value 10 --headless
+$PY task7_binary_pipeline.py ../data/stuff.jpg --filter median --operator laplace --threshold fixed --value 40 --headless
+$PY task7_binary_pipeline.py ../data/sudoku.png --filter bilateral --operator scharr --threshold adaptive --value 10 --headless

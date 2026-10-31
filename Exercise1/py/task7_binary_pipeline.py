@@ -5,7 +5,7 @@ in sequence, a smoothing filter, a differential operator and a threshold operati
 
 Examples:
     python task7_binary_pipeline.py                                  # Gaussian + Sobel + Otsu on lena.jpg
-    python task7_binary_pipeline.py data/stuff.jpg --filter median --operator laplace --threshold fixed --value 40
+    python task7_binary_pipeline.py ../data/stuff.jpg --filter median --operator laplace --threshold fixed --value 40
     python task7_binary_pipeline.py --filter bilateral --operator scharr --threshold adaptive
 """
 import numpy as np

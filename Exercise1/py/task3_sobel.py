@@ -41,7 +41,8 @@ def main():
     box = np.zeros((200, 200), np.uint8)
     cv.rectangle(box, (60, 60), (140, 140), 255, -1)
     sobel_8u = cv.Sobel(box, cv.CV_8U, 1, 0, ksize=5)
-    sobel_64f = np.uint8(np.absolute(cv.Sobel(box, cv.CV_64F, 1, 0, ksize=5)))
+    # convertScaleAbs saturates at 255; np.uint8(np.absolute(...)) would wrap around instead
+    sobel_64f = cv.convertScaleAbs(cv.Sobel(box, cv.CV_64F, 1, 0, ksize=5))
     cvutil.save("task3_depth_cv8u_vs_cv64f.png", np.hstack([box, sobel_8u, sobel_64f]))
 
     if not args.headless:
