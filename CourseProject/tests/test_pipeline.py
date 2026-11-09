@@ -9,6 +9,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from archess.board_detect import BOARD_CORNERS, detect_board  # noqa: E402
+from archess.board_quads import detect_board_quads  # noqa: E402
+from archess.detect import find_board  # noqa: E402
 from archess.geometry import warp_board  # noqa: E402
 from archess.moves import infer_move, occupancy_of  # noqa: E402
 from archess.orientation import auto_orient  # noqa: E402
@@ -22,12 +24,13 @@ def corner_error(H, H_true):
     return float(np.abs(a - b).max())
 
 
-def test_detection_rate():
+@pytest.mark.parametrize("detector", [detect_board, detect_board_quads], ids=["hough", "quads"])
+def test_detection_rate(detector):
     good = 0
     for seed in range(5):
         for k in range(4):
             frame, H_true = camera_frame(chess.Board(), rng=seed, rotation_quarters=k)
-            det = detect_board(frame)
+            det = detector(frame)
             if det and corner_error(auto_orient(frame, det.H), H_true) < 5:
                 good += 1
     assert good >= 16, f"only {good}/20 boards found and oriented"
@@ -55,7 +58,7 @@ def test_tracker_follows_game():
     board = chess.Board()
     frame, H_true = camera_frame(board, rng=seed)
     tracker = GameTracker()
-    H = auto_orient(frame, detect_board(frame).H)
+    H = auto_orient(frame, find_board(frame).H)
     tracker.calibrate(warp_board(frame, H))
     for san in ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Bxc6", "dxc6", "O-O"]:
         board.push_san(san)

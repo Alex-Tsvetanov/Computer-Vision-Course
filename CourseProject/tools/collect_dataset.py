@@ -17,7 +17,7 @@ import cv2 as cv
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from archess.board_detect import detect_board  # noqa: E402
+from archess.detect import find_board  # noqa: E402
 from archess.geometry import warp_board  # noqa: E402
 from archess.moves import square_to_rc  # noqa: E402
 from archess.orientation import auto_orient  # noqa: E402
@@ -51,7 +51,7 @@ while True:
     if key == ord("q"):
         break
     if key == ord("c"):
-        det = detect_board(frame)
+        det = find_board(frame)
         H = auto_orient(frame, det.H) if det else None
     if key == ord(" ") and H is not None:
         warped = warp_board(frame, H)

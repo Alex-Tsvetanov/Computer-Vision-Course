@@ -21,7 +21,8 @@ import chess
 import cv2 as cv
 
 from archess import overlay
-from archess.board_detect import detect_board, draw_lines, homography_from_corners
+from archess.board_detect import draw_lines, homography_from_corners
+from archess.detect import find_board
 from archess.engine import EngineWorker
 from archess.geometry import warp_board
 from archess.orientation import auto_orient, rotate
@@ -145,7 +146,7 @@ def main():
             break
         elif key == ord("c"):
             t = time.time()
-            det = detect_board(frame)
+            det = find_board(frame)
             if det is None:
                 status = "board not found - try better light, a steadier view, or m for manual"
             else:
@@ -153,7 +154,7 @@ def main():
                 tracker.reset(args.fen)
                 tracker.calibrate(warp_board(frame, H))
                 status = f"board found ({det.inliers}/81 grid points, {1000 * (time.time() - t):.0f} ms)"
-                if debug:
+                if debug and "fam_a" in det.debug:
                     dbg = frame.copy()
                     draw_lines(dbg, det.debug["fam_a"], (0, 0, 255))
                     draw_lines(dbg, det.debug["fam_b"], (255, 0, 0))
