@@ -42,19 +42,27 @@ uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 ### OpenCV 4.8.0 for C++
 
 Homebrew only offers OpenCV 5.x with ~27 dependencies, so OpenCV 4.8.0 is built from source with only
-the modules used here (core, imgproc, imgcodecs, highgui). It is installed into `third_party/opencv`
-at the repository root (git-ignored), where later exercises can use it too. Run from the repository root:
+the modules used in Exercises 1–5 (core, imgproc, imgcodecs, highgui, videoio, video, features2d, flann,
+calib3d, objdetect, ml, dnn, stitching, photo, plus `shape` from opencv_contrib). It is installed into
+`third_party/opencv` at the repository root (git-ignored), where every exercise uses it. Run from the repository root:
 
 ```bash
 mkdir -p third_party && cd third_party
 curl -sSfL https://github.com/opencv/opencv/archive/refs/tags/4.8.0.tar.gz | tar xz
 # libpng 1.6.37 bundled with 4.8.0 wants <fp.h> on macOS; newer libpng dropped this check
 sed -i '' 's/ || defined(TARGET_OS_MAC)$//' opencv-4.8.0/3rdparty/libpng/pngpriv.h
+# the shape module (Exercise 3) lives in opencv_contrib; only that module is used
+mkdir -p contrib extra_modules
+curl -sSfL https://github.com/opencv/opencv_contrib/archive/refs/tags/4.8.0.tar.gz \
+  | tar xz -C contrib opencv_contrib-4.8.0/modules/shape
+cp -R contrib/opencv_contrib-4.8.0/modules/shape extra_modules/
 cmake -S opencv-4.8.0 -B opencv-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/opencv" \
-  -DBUILD_LIST=core,imgproc,imgcodecs,highgui -DBUILD_ZLIB=OFF \
+  -DOPENCV_EXTRA_MODULES_PATH="$PWD/extra_modules" \
+  -DBUILD_LIST=core,imgproc,imgcodecs,highgui,videoio,video,features2d,flann,calib3d,objdetect,ml,dnn,stitching,photo,shape \
+  -DBUILD_ZLIB=OFF -DENABLE_CCACHE=OFF -DWITH_QUIRC=OFF -DWITH_PROTOBUF=ON -DBUILD_PROTOBUF=ON \
   -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF \
   -DBUILD_opencv_python3=OFF -DBUILD_JAVA=OFF -DWITH_FFMPEG=OFF -DWITH_OPENEXR=OFF -DWITH_IPP=OFF \
-  -DWITH_ITT=OFF -DWITH_OPENCL=OFF -DWITH_EIGEN=OFF -DWITH_TBB=OFF -DWITH_PROTOBUF=OFF -DWITH_ADE=OFF \
+  -DWITH_ITT=OFF -DWITH_OPENCL=OFF -DWITH_EIGEN=OFF -DWITH_TBB=OFF -DWITH_ADE=OFF \
   -DWITH_TIFF=OFF -DWITH_WEBP=OFF -DWITH_OPENJPEG=OFF -DWITH_JASPER=OFF -DWITH_AVIF=OFF \
   -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 cmake --build opencv-build -j && cmake --install opencv-build && rm -rf opencv-build
